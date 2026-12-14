@@ -1,0 +1,26 @@
+# Fichier    : requirements.txt
+# Codeur     : Youssef Bahloul
+# Module     : Base de données
+# Rôle       : Dépendances Python (FastAPI, psycopg, bcrypt, scikit-learn 1.6.1...)
+# Dépend de  : aucun fichier du projet
+# Utilisé par: aucun fichier du projet
+
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+psycopg[binary]==3.2.3
+psycopg-pool==3.2.4
+bcrypt==4.2.1
+itsdangerous==2.2.0
+python-dotenv==1.0.1
+python-multipart==0.0.20
+openpyxl==3.1.5
+reportlab==4.2.5
+tzdata==2024.2
+# Modèle ML : la version doit rester celle qui a servi à le sauvegarder
+scikit-learn==1.6.1
+pandas==2.2.3
+numpy
+joblib
+# Tests
+pytest
+httpx
