@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<!--
+Fichier    : static/parametres.html
+Codeur     : Youssef Bahloul
+Module     : Règles et seuils (F4, F8)
+Rôle       : Page des seuils et du journal d'activité (administrateur)
+Dépend de  : static/js/commun.js, static/js/parametres.js
+Utilisé par: le navigateur
+-->
+
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Paramètres · FiberCheck</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body data-page="parametres" data-role="admin">
+<nav id="menu"></nav>
+
+<main class="container-fluid py-4 px-lg-5">
+    <div id="flashs"></div>
+
+    <div class="mb-3">
+        <h1 class="h4 mb-0">Paramètres</h1>
+        <p class="text-muted small mb-0">Seuils des règles de contrôle et journal d'activité.</p>
+    </div>
+
+    <div class="row g-4">
+        <!-- Seuils -->
+        <div class="col-xl-5">
+            <form class="card" id="form-seuils" novalidate>
+                <div class="card-header bg-white fw-semibold">Seuils des règles 1 à 4 (dBm)</div>
+                <div class="card-body">
+                    <p class="small text-muted">Une mesure sous la borne minimale est jugée <span class="diag diag-faible">faible</span>,
+                        au-dessus de la borne maximale <span class="diag diag-elevee">élevée</span>.
+                        Après l'enregistrement, tout le réseau est recontrôlé avec les nouvelles bornes.</p>
+                    <div class="table-responsive">
+                        <table class="table table-sm align-middle mb-0">
+                            <thead>
+                                <tr><th>Règle</th><th style="width: 7rem">Minimum</th><th style="width: 7rem">Maximum</th></tr>
+                            </thead>
+                            <tbody id="corps-seuils">
+                                <tr><td colspan="3" class="text-center text-muted py-3">Chargement…</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="alert alert-light border small mt-3 mb-0">
+                        <strong>Règle 5</strong> (sans borne) : une ligne suspendue (F_SUSP = 1) doit avoir son port
+                        désactivé (ADMIN_STATUS = 0), sinon elle est signalée <span class="diag diag-incoherence">incohérence</span>.
+                    </div>
+                    <p class="small text-muted mt-3 mb-0"><i class="bi bi-info-circle me-1"></i>Le modèle ML n'utilise pas ces
+                        seuils : il a appris ce qu'est une combinaison de mesures normale.</p>
+                </div>
+                <div class="card-footer bg-white d-flex flex-wrap gap-2 justify-content-end">
+                    <button type="button" class="btn btn-outline-secondary" id="defaut"
+                            data-confirm="Revenir aux valeurs de référence (Infos.docx) et recontrôler tout le réseau ?">
+                        <i class="bi bi-arrow-counterclockwise me-1"></i>Valeurs de référence</button>
+                    <button class="btn btn-primary" id="enregistrer"><i class="bi bi-check-lg me-1"></i>Enregistrer</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Journal -->
+        <div class="col-xl-7">
+            <div class="card">
+                <div class="card-header bg-white d-flex flex-wrap gap-2 justify-content-between align-items-center">
+                    <span class="fw-semibold">Journal d'activité</span>
+                    <input type="search" id="recherche-journal" class="form-control form-control-sm" style="max-width: 16rem"
+                           placeholder="Rechercher (action, nom, IP)…" aria-label="Rechercher dans le journal">
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-fibercheck table-sm mb-0">
+                        <thead><tr><th>Date</th><th>Utilisateur</th><th>Action</th><th>Adresse IP</th></tr></thead>
+                        <tbody id="corps-journal">
+                            <tr><td colspan="4" class="text-center text-muted py-3">Chargement…</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="card-footer bg-white d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <span class="small text-muted" id="compteur-journal"></span>
+                    <ul class="pagination pagination-sm mb-0" id="pagination-journal"></ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/js/commun.js"></script>
+<script src="/js/parametres.js"></script>
+</body>
+</html>
