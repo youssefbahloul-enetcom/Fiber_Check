@@ -1,0 +1,27 @@
+# Fichier    : .gitignore
+# Codeur     : Youssef Bahloul
+# Module     : Base de données
+# Rôle       : Fichiers à ne pas pousser : .env, venv/, __pycache__/, *.joblib (sauf le modèle final)
+# Dépend de  : aucun fichier du projet
+# Utilisé par: aucun fichier du projet
+
+# Secrets : seul .env.example est versionné
+.env
+
+# Python
+venv/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Modèle ML : les essais restent dans le dossier ML ; seul le modèle final (3 Mo) est versionné,
+# dans Web/modele/, pour que le site en ligne (Vercel) puisse le charger
+*.joblib
+!modele/modele_fibercheck_final.joblib
+
+# Éditeurs et système
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
