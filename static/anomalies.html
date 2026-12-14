@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<!--
+Fichier    : static/anomalies.html
+Codeur     : Youssef Bahloul
+Module     : Anomalies et interventions (F7)
+Rôle       : Liste des anomalies, assignation, statut, signalement manuel
+Dépend de  : static/js/commun.js, static/js/anomalies.js
+Utilisé par: le navigateur
+-->
+
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Anomalies · FiberCheck</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body data-page="anomalies">
+<nav id="menu"></nav>
+
+<main class="container-fluid py-4 px-lg-5">
+    <div id="flashs"></div>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+            <h1 class="h4 mb-0">Anomalies et interventions</h1>
+            <p class="text-muted small mb-0" id="sous-titre"></p>
+        </div>
+        <button class="btn btn-warning" id="bouton-signaler"><i class="bi bi-flag me-1"></i>Signaler un problème</button>
+    </div>
+
+    <ul class="nav nav-pills mb-3 gap-1" id="onglets">
+        <li class="nav-item"><a class="nav-link active" href="#" data-statut="ouvertes">Ouvertes <span class="badge"></span></a></li>
+        <li class="nav-item"><a class="nav-link" href="#" data-statut="non_assignees">Non assignées <span class="badge"></span></a></li>
+        <li class="nav-item"><a class="nav-link" href="#" data-statut="a_traiter">À traiter <span class="badge"></span></a></li>
+        <li class="nav-item"><a class="nav-link" href="#" data-statut="en_cours">En cours <span class="badge"></span></a></li>
+        <li class="nav-item"><a class="nav-link" href="#" data-statut="resolue">Résolues <span class="badge"></span></a></li>
+    </ul>
+
+    <form id="filtres" class="card card-body mb-3 py-3" autocomplete="off">
+        <div class="row g-2 align-items-end">
+            <div class="col-md-3">
+                <label for="recherche" class="form-label small mb-1">ID ligne</label>
+                <input type="search" id="recherche" name="recherche" class="form-control" inputmode="numeric" placeholder="Début de l'identifiant">
+            </div>
+            <div class="col-md-3">
+                <label for="source" class="form-label small mb-1">Détectée par</label>
+                <select id="source" name="source" class="form-select">
+                    <option value="">Toutes les sources</option>
+                    <option value="regles">Règles</option>
+                    <option value="modele">Modèle ML</option>
+                    <option value="manuel">Signalement terrain</option>
+                </select>
+            </div>
+            <div class="col-md-3" id="bloc-gouvernorat">
+                <label for="gouvernorat" class="form-label small mb-1">Gouvernorat</label>
+                <select id="gouvernorat" name="gouvernorat" class="form-select"><option value="">Tous</option></select>
+            </div>
+            <div class="col-md-3 d-none" id="bloc-miennes">
+                <div class="form-check form-switch mb-2">
+                    <input class="form-check-input" type="checkbox" role="switch" id="miennes" name="miennes">
+                    <label class="form-check-label" for="miennes">Seulement les miennes</label>
+                </div>
+            </div>
+        </div>
+    </form>
+
+    <div class="small text-muted mb-2" id="compteur">Chargement…</div>
+    <div class="table-responsive">
+        <table class="table table-fibercheck table-hover align-middle mb-2">
+            <thead>
+                <tr><th>Détectée le</th><th>Ligne</th><th>Gouvernorat</th><th>Anomalie</th><th>Source</th>
+                    <th>Statut</th><th>Technicien</th><th></th></tr>
+            </thead>
+            <tbody id="corps-tableau">
+                <tr><td colspan="8" class="text-center text-muted py-4">Chargement…</td></tr>
+            </tbody>
+        </table>
+    </div>
+    <nav aria-label="Pagination des anomalies">
+        <ul class="pagination pagination-sm justify-content-center" id="pagination"></ul>
+    </nav>
+</main>
+
+<!-- Traitement d'une anomalie -->
+<div class="modal fade" id="fenetre-suivi" tabindex="-1" aria-labelledby="titre-suivi" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <form class="modal-content" id="form-suivi" novalidate>
+            <div class="modal-header">
+                <h2 class="modal-title h5" id="titre-suivi">Anomalie</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+            </div>
+            <div class="modal-body">
+                <div id="suivi-resume" class="mb-3"></div>
+                <div class="mb-3">
+                    <div class="form-label small text-muted mb-1">Historique des commentaires</div>
+                    <div id="suivi-commentaires" class="commentaires"></div>
+                </div>
+                <div class="row g-3">
+                    <div class="col-md-6" id="bloc-assigner">
+                        <label for="technicien" class="form-label">Confier à</label>
+                        <select id="technicien" name="technicien" class="form-select"></select>
+                        <div class="form-text" id="aide-technicien"></div>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="statut" class="form-label">Statut</label>
+                        <select id="statut" name="statut" class="form-select">
+                            <option value="a_traiter">À traiter</option>
+                            <option value="en_cours">En cours</option>
+                            <option value="resolue">Résolue</option>
+                        </select>
+                    </div>
+                    <div class="col-12">
+                        <label for="commentaire" class="form-label">Ajouter un commentaire</label>
+                        <textarea id="commentaire" name="commentaire" class="form-control" rows="3" maxlength="1000"
+                                  placeholder="Ce qui a été constaté ou fait sur place…"></textarea>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <a class="btn btn-link me-auto" id="lien-ligne" href="#">Voir la ligne</a>
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Annuler</button>
+                <button class="btn btn-primary" id="enregistrer-suivi"><i class="bi bi-check-lg me-1"></i>Enregistrer</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Signalement manuel -->
+<div class="modal fade" id="fenetre-signaler" tabindex="-1" aria-labelledby="titre-signaler" aria-hidden="true">
+    <div class="modal-dialog">
+        <form class="modal-content" id="form-signaler" novalidate>
+            <div class="modal-header">
+                <h2 class="modal-title h5" id="titre-signaler">Signaler un problème</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label for="id_ligne" class="form-label">ID de la ligne</label>
+                    <input id="id_ligne" name="id_ligne" class="form-control" required inputmode="numeric" pattern="[0-9]{1,18}">
+                    <div class="invalid-feedback">Identifiant de ligne (chiffres uniquement).</div>
+                </div>
+                <div>
+                    <label for="probleme" class="form-label">Problème constaté</label>
+                    <textarea id="probleme" name="probleme" class="form-control" rows="4" required minlength="5" maxlength="1000"
+                              placeholder="Ex. : boîtier abîmé au pied de l'immeuble, client sans service depuis hier"></textarea>
+                    <div class="invalid-feedback">Décrivez le problème (5 caractères au minimum).</div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Annuler</button>
+                <button class="btn btn-warning" id="envoyer-signalement"><i class="bi bi-flag me-1"></i>Signaler</button>
+            </div>
+        </form>
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/js/commun.js"></script>
+<script src="/js/anomalies.js"></script>
+</body>
+</html>
